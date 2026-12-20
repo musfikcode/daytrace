@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daytrace</title>
+<link rel="stylesheet" href="design.css">
+<style>
+  body { width: 380px; padding: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-grad);
+    display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .date { font-size: 12px; color: var(--text-2); font-weight: 500; }
+  .hero { padding: 20px; margin-bottom: 12px; }
+  .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .total { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin-top: 6px; }
+  .total small { font-size: 15px; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+  .ring-wrap { text-align: center; flex: none; }
+  .ring { width: 76px; height: 76px; }
+  .ring .track { stroke: var(--track); }
+  .ring .value { stroke: url(#ringGrad); stroke-linecap: round;
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ring-num { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .ring-label { font-size: 10px; font-weight: 600; color: var(--text-2); letter-spacing: 0.04em; }
+  .recap { margin-top: 16px; padding-top: 16px; border-top: 0.5px solid var(--separator);
+    font-size: 13.5px; line-height: 1.5; color: var(--text); }
+  .section { padding: 16px 20px; margin-bottom: 12px; }
+  .section h2 { margin-bottom: 12px; }
+  .cat-row { display: grid; grid-template-columns: 8px 92px 1fr 52px; align-items: center;
+    gap: 10px; padding: 5px 0; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cat-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .cat-time { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .site-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 13.5px; }
+  .site-row + .site-row { border-top: 0.5px solid var(--separator); }
+  .avatar { width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; color: #fff; }
+  .site-host { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-cat { font-size: 11.5px; color: var(--text-2); }
+  .site-time { margin-left: auto; color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 500; flex: none; }
+  .empty { font-size: 13.5px; color: var(--text-2); line-height: 1.5; padding: 4px 0; }
+  footer { display: flex; gap: 8px; }
+  footer .btn { flex: 1; padding: 11px 16px; font-size: 13.5px; }
+  .privacy { text-align: center; font-size: 11px; color: var(--text-3); margin-top: 12px; }
+</style>
+</head>
+<body>
+  <header class="rise">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-6 6-9 9-9s6 3 9 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="20.5" cy="11" r="2.2" fill="#fff"/></svg>
+      </div>
+      <h1>Daytrace</h1>
+    </div>
+    <div class="date" id="dateLabel"></div>
+  </header>
+
+  <section class="card hero rise" style="animation-delay:40ms">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Active browsing today</div>
+        <div class="total" id="totalTime">0<small>m</small></div>
+      </div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 76 76" role="img" aria-label="Focus score">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0a84ff"/><stop offset="100%" stop-color="#5e5ce6"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="38" cy="38" r="32" fill="none" stroke-width="7"/>
+          <circle class="value" id="ringValue" cx="38" cy="38" r="32" fill="none" stroke-width="7"
+            stroke-dasharray="201.06" stroke-dashoffset="201.06" transform="rotate(-90 38 38)"/>
+          <text class="ring-num" id="ringNum" x="38" y="40" text-anchor="middle" fill="currentColor">–</text>
+          <text class="ring-label" x="38" y="54" text-anchor="middle">FOCUS</text>
+        </svg>
+      </div>
+    </div>
+    <p class="recap" id="recap"></p>
+  </section>
+
+  <section class="card section rise" style="animation-delay:90ms">
+    <h2 class="eyebrow">Where the time went</h2>
+    <div id="categories"></div>
+  </section>
+
+  <section class="card section rise" style="animation-delay:140ms">
+    <h2 class="eyebrow">Top sites</h2>
+    <div id="sites"></div>
+  </section>
+
+  <footer class="rise" style="animation-delay:190ms">
+    <button class="btn btn-primary" id="openDashboard">Full day view</button>
+  </footer>
+  <p class="privacy">Private by design — everything stays in this browser.</p>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

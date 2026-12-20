@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daytrace — Your day, traced</title>
+<link rel="stylesheet" href="design.css">
+<style>
+  body { min-height: 100vh; padding: 40px 24px 64px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 40px; height: 40px; border-radius: 11px; background: var(--accent-grad); display: grid; place-items: center; box-shadow: var(--shadow-pop); }
+  .brand h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .brand p { font-size: 13px; color: var(--text-2); }
+  .daynav { display: flex; align-items: center; gap: 8px; }
+  .daynav .label { font-size: 15px; font-weight: 600; min-width: 150px; text-align: center; letter-spacing: -0.01em; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-card);
+    display: grid; place-items: center; transition: transform .15s ease, opacity .15s ease; }
+  .icon-btn:hover { opacity: .8; } .icon-btn:active { transform: scale(.94); }
+  .icon-btn:disabled { opacity: .3; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { padding: 24px; }
+  .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; }
+  .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+  @media (max-width: 820px) { .span-4,.span-5,.span-7,.span-8 { grid-column: span 12; } body { padding: 24px 16px 48px; } }
+  .stat-num { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin-top: 8px; }
+  .stat-num small { font-size: 15px; font-weight: 600; color: var(--text-2); }
+  .stat-sub { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+  .recap-text { font-size: 19px; line-height: 1.55; font-weight: 500; letter-spacing: -0.015em; margin-top: 10px; }
+  h2.eyebrow { margin-bottom: 16px; }
+  .donut-flex { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .donut { width: 168px; height: 168px; flex: none; }
+  .legend { flex: 1; min-width: 200px; }
+  .cat-row { display: grid; grid-template-columns: 8px 1fr auto auto; align-items: center; gap: 10px; padding: 6px 0; font-size: 13.5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cat-pct { color: var(--text-3); font-variant-numeric: tabular-nums; width: 44px; text-align: right; }
+  .cat-time { color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 500; width: 64px; text-align: right; }
+  .hours { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 8px; }
+  .hour { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .hour-bar { width: 100%; max-width: 22px; border-radius: 5px 5px 2px 2px; background: var(--accent-grad); min-height: 2px;
+    transition: height .7s cubic-bezier(.22,1,.36,1); }
+  .hour-bar.empty { background: var(--track); }
+  .hour-label { font-size: 9.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .page-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 13.5px; }
+  .page-row + .page-row { border-top: .5px solid var(--separator); }
+  .avatar { width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+  .page-main { min-width: 0; flex: 1; }
+  .page-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .page-host { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page-time { color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 500; flex: none; }
+  a.page-title { color: inherit; text-decoration: none; } a.page-title:hover { color: var(--accent); }
+  .week { display: flex; align-items: flex-end; gap: 12px; height: 150px; margin-top: 8px; }
+  .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; cursor: pointer; background: none; border: none; font-family: var(--font); }
+  .week-bar { width: 100%; max-width: 44px; border-radius: 8px 8px 3px 3px; background: var(--track); min-height: 3px; transition: height .7s cubic-bezier(.22,1,.36,1), opacity .15s ease; }
+  .week-day.selected .week-bar { background: var(--accent-grad); }
+  .week-day:hover .week-bar { opacity: .75; }
+  .week-label { font-size: 11px; font-weight: 600; color: var(--text-2); }
+  .week-day.selected .week-label { color: var(--text); }
+  .week-time { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; flex-wrap: wrap; }
+  .settings-row + .settings-row { border-top: .5px solid var(--separator); }
+  .settings-row .t { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .settings-row .d { font-size: 12.5px; color: var(--text-2); margin-top: 2px; max-width: 460px; line-height: 1.45; }
+  input[type="time"], input[type="text"], select {
+    font-family: var(--font); font-size: 14px; color: var(--text);
+    background: var(--surface-2); border: .5px solid var(--separator);
+    border-radius: 10px; padding: 8px 12px; outline: none; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,132,255,.18); }
+  .switch { position: relative; width: 51px; height: 31px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .track-ui { position: absolute; inset: 0; border-radius: 980px; background: var(--track); transition: background .2s ease; cursor: pointer; }
+  .switch .track-ui::after { content: ""; position: absolute; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; top: 2px; left: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .2s ease; }
+  .switch input:checked + .track-ui { background: #30d158; }
+  .switch input:checked + .track-ui::after { transform: translateX(20px); }
+  .override-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .override-list { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500;
+    background: var(--surface-2); border-radius: 980px; padding: 6px 8px 6px 12px; }
+  .chip button { border: none; background: var(--track); color: var(--text-2); width: 18px; height: 18px;
+    border-radius: 50%; cursor: pointer; font-size: 11px; line-height: 1; display: grid; place-items: center; }
+  .empty { font-size: 14px; color: var(--text-2); line-height: 1.55; }
+  footer { text-align: center; font-size: 12px; color: var(--text-3); margin-top: 32px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="rise">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-6 6-9 9-9s6 3 9 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="20.5" cy="11" r="2.2" fill="#fff"/></svg>
+      </div>
+      <div>
+        <h1>Daytrace</h1>
+        <p>Your day, traced. Private, local, no AI.</p>
+      </div>
+    </div>
+    <nav class="daynav" aria-label="Choose day">
+      <button class="icon-btn" id="prevDay" aria-label="Previous day">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="label" id="dayLabel"></div>
+      <button class="icon-btn" id="nextDay" aria-label="Next day">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="grid">
+    <section class="card span-8 rise" style="animation-delay:40ms">
+      <div class="eyebrow">End-of-day recap</div>
+      <p class="recap-text" id="recap"></p>
+    </section>
+    <section class="card span-4 rise" style="animation-delay:80ms">
+      <div class="eyebrow">Focus score</div>
+      <div class="stat-num" id="focusScore">–</div>
+      <div class="stat-sub" id="focusLabel"></div>
+    </section>
+
+    <section class="card span-4 rise" style="animation-delay:120ms">
+      <div class="eyebrow">Active browsing</div>
+      <div class="stat-num" id="totalTime">0<small>m</small></div>
+      <div class="stat-sub" id="totalSub"></div>
+    </section>
+    <section class="card span-8 rise" style="animation-delay:160ms">
+      <h2 class="eyebrow">Categories</h2>
+      <div class="donut-flex">
+        <svg class="donut" id="donut" viewBox="0 0 168 168" role="img" aria-label="Category breakdown"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <section class="card span-12 rise" style="animation-delay:200ms">
+      <h2 class="eyebrow">Timeline — active minutes by hour</h2>
+      <div class="hours" id="hours"></div>
+    </section>
+
+    <section class="card span-7 rise" style="animation-delay:240ms">
+      <h2 class="eyebrow">Top pages</h2>
+      <div id="pages"></div>
+    </section>
+    <section class="card span-5 rise" style="animation-delay:280ms">
+      <h2 class="eyebrow">Last 7 days</h2>
+      <div class="week" id="week"></div>
+    </section>
+
+    <section class="card span-12 rise" style="animation-delay:320ms">
+      <h2 class="eyebrow">Settings</h2>
+      <div class="settings-row">
+        <div>
+          <div class="t">End-of-day recap</div>
+          <div class="d">A gentle notification with your written recap. Tapping it opens this page.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <input type="time" id="recapTime" value="21:00" aria-label="Recap time">
+          <label class="switch" aria-label="Enable recap">
+            <input type="checkbox" id="recapEnabled" checked><span class="track-ui"></span>
+          </label>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="t">Category overrides</div>
+          <div class="d">Pin a site to a category, e.g. youtube.com → Learning. Applies to new tracking.</div>
+          <div class="override-list" id="overrideList"></div>
+        </div>
+        <form class="override-form" id="overrideForm">
+          <input type="text" id="overrideDomain" placeholder="example.com" size="16" aria-label="Domain">
+          <select id="overrideCategory" aria-label="Category"></select>
+          <button class="btn btn-ghost" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="t">Your data</div>
+          <div class="d">Stored only in this browser (chrome.storage.local). Export a copy, or erase everything.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="exportJson">Export JSON</button>
+          <button class="btn btn-ghost" id="exportCsv">Export CSV</button>
+          <button class="btn btn-danger" id="clearData">Clear all data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Daytrace tracks only the active tab while you are present — idle and locked time is never counted.<br>No accounts. No analytics. No AI. Nothing leaves this browser.</footer>
+</div>
+<script type="module" src="dashboard.js"></script>
+</body>
+</html>
